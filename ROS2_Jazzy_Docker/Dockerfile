@@ -9,16 +9,13 @@ ENV DEBIAN_FRONTEND=noninteractive
 # 强制使用 Bash 作为默认 Shell
 SHELL ["/bin/bash", "-c"]
 
-# 先更新包列表并安装CA证书
-RUN apt-get update && apt-get install -y ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+# 首次更新就使用清华镜像（含安全更新），保留各架构的 ubuntu 或 ubuntu-ports 路径
+RUN sed -Ei 's@http://(archive|security|ports)\.ubuntu\.com/@http://mirrors.tuna.tsinghua.edu.cn/@g' /etc/apt/sources.list.d/ubuntu.sources
 
-# 替换为清华大学的DEB822格式镜像源
-RUN if [ "$(dpkg --print-architecture)" = "amd64" ]; then \
-        sed -i 's|http://archive.ubuntu.com/ubuntu/|https://mirrors.tuna.tsinghua.edu.cn/ubuntu/|g' /etc/apt/sources.list.d/ubuntu.sources; \
-    elif [ "$(dpkg --print-architecture)" = "arm64" ]; then \
-        sed -i 's|http://ports.ubuntu.com/ubuntu-ports/|https://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports/|g' /etc/apt/sources.list.d/ubuntu.sources; \
-    fi
+# 安装 CA 证书后切换到 HTTPS
+RUN apt-get update && apt-get install -y ca-certificates \
+    && sed -i 's@http://mirrors\.tuna\.tsinghua\.edu\.cn/@https://mirrors.tuna.tsinghua.edu.cn/@g' /etc/apt/sources.list.d/ubuntu.sources \
+    && rm -rf /var/lib/apt/lists/*
 
 # 更新包管理器，安装必要工具（locales, software-properties-common, curl, gnupg2）
 RUN apt-get update && apt-get install -y \
@@ -58,7 +55,7 @@ ENV LC_ALL=en_US.UTF-8
 RUN add-apt-repository universe
 
 # 添加ROS 2的密钥和源
-RUN curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg && \
+RUN curl -fsSL --retry 3 --retry-all-errors --connect-timeout 10 https://mirrors.tuna.tsinghua.edu.cn/rosdistro/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg && \
     echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] https://mirrors.tuna.tsinghua.edu.cn/ros2/ubuntu noble main" | tee /etc/apt/sources.list.d/ros2.list > /dev/null
 
 # 更新包管理器并安装ROS 2 Jazzy desktop
