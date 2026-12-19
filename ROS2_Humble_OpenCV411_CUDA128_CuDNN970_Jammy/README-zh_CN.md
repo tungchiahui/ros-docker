@@ -2,7 +2,7 @@
 
 中文 | [English](README.md) 
 
-1. 项目名称：ros-noetic-jazzy-noble
+1. 项目名称：ROS2_Humble_OpenCV411_CUDA128_CuDNN970_Jammy
 2. 版本：v1.0
 3. 版本状态：预发行版本
 4. 作者：Tung Chia-hui
@@ -13,53 +13,40 @@
 9. 未来功能：
     1. 查找错误。
 
+## 拉取镜像
 
-# 项目说明
+[Docker Hub · tungchiahui/ros-opencv](https://hub.docker.com/r/tungchiahui/ros-opencv)
 
-## 1. `拉取仓库`
+```bash
+docker pull tungchiahui/ros-opencv:humble-411-cuda128-cudnn970-jammy
+```
 
-### 功能
+## 创建容器
 
-- 仓库链接：[https://hub.docker.com/r/tungchiahui/ros-noetic-jazzy-noble]https://hub.docker.com/r/tungchiahui/ros-noetic-jazzy-noble
+在宿主机的图形桌面终端中运行以下命令。X11 和启用了 XWayland 的 Wayland 桌面使用同一套参数。容器以特权模式运行，并可读写主目录，请只运行可信镜像。
 
-### 使用方法
-
-1. **拉取镜像**
-
-   使用以下命令编译出二进制文件：
-
-   ```bash
-    # 拉取仓库镜像
-    docker pull tungchiahui/ros-noetic-jazzy-noble
-
-
-2. **创建容器**
-
-   使用以下命令创建：
-
-   ```bash
-    # 如果是X11请运行下方命令，请记得改电脑用户名yearner
-    sudo docker run  -dit \
+```bash
+sudo docker run --name=ros_humble_opencv \
     --gpus all \
     -e NVIDIA_DRIVER_CAPABILITIES=all \
-    --name=ros_noetic_jazzy_noble \     #容器名称，随便起
-    -v /home/yearner:/home/yearner \
-    -v /tmp/.X11-unix:/tmp/.X11-unix \
-    -v /dev/dri:/dev/dri \
-    --device=/dev/snd \
-    --device=/dev/dri/renderD128 \
-    -e DISPLAY=unix$DISPLAY \
-    -w /home/yearner tungchiahui/ros-noetic-jazzy-noble:latest
-
-    # 如果是Wayland请运行下方命令，请记得改电脑用户名yearner
-    sudo docker run -dit \
-    --gpus all \
-    -e NVIDIA_DRIVER_CAPABILITIES=all \
-    --name=ros_noetic_jazzy_noble \
-    -v /home/yearner:/home/yearner \
-    -v /tmp/.X11-unix:/tmp/.X11-unix \
-    -v /dev/dri:/dev/dri \
-    --device=/dev/snd \
-    --device=/dev/dri/renderD128 \
-    -e DISPLAY=:0 \
-    -w /home/yearner tungchiahui/ros-noetic-jazzy-noble:latest
+    -e DISPLAY="$DISPLAY" \
+    -dit \
+    --privileged \
+    --net=host \
+    --ipc=host \
+    --group-add audio \
+    --group-add video \
+    --group-add dialout \
+    -e XAUTHORITY="$HOME/.Xauthority" \
+    -e WAYLAND_DISPLAY="$WAYLAND_DISPLAY" \
+    -e XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
+    -e QT_QPA_PLATFORM=xcb \
+    -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
+    -v /dev:/dev \
+    -v "$HOME/.Xauthority:$HOME/.Xauthority:ro" \
+    -v "/run/user/$(id -u)/wayland-0:/run/user/$(id -u)/wayland-0" \
+    -v "/run/user/$(id -u):/run/user/$(id -u)" \
+    -v "$HOME:$HOME" \
+    -w "$HOME" \
+    tungchiahui/ros-opencv:humble-411-cuda128-cudnn970-jammy
+```

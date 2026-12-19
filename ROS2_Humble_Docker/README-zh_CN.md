@@ -13,48 +13,40 @@
 9. 未来功能：
     1. 查找错误。
 
+## 拉取镜像
 
-# 项目说明
+[Docker Hub · tungchiahui/ros](https://hub.docker.com/r/tungchiahui/ros)
 
-## 1. `拉取仓库`
+```bash
+docker pull tungchiahui/ros:humble-jammy
+```
 
-### 功能
+## 创建容器
 
-- 仓库链接：https://hub.docker.com/repository/docker/tungchiahui/ros/general
+在宿主机的图形桌面终端中运行以下命令。X11 和启用了 XWayland 的 Wayland 桌面使用同一套参数。容器以特权模式运行，并可读写主目录，请只运行可信镜像。
 
-### 使用方法
-
-1. **拉取镜像**
-
-   使用以下命令编译出二进制文件：
-
-   ```bash
-    # 拉取仓库镜像
-    docker pull hkccr.ccs.tencentyun.com/tungchiahui/ros:humble-jammy
-
-
-2. **创建容器**
-
-   使用以下命令创建：
-
-   ```bash
-    sudo docker run --name=ros_humble \
-    -e DISPLAY=$DISPLAY \
+```bash
+sudo docker run --name=ros_humble \
+    --gpus all \
+    -e NVIDIA_DRIVER_CAPABILITIES=all \
+    -e DISPLAY="$DISPLAY" \
     -dit \
     --privileged \
     --net=host \
+    --ipc=host \
     --group-add audio \
     --group-add video \
     --group-add dialout \
-    -e XAUTHORITY=$HOME/.Xauthority \
-    -e WAYLAND_DISPLAY=$WAYLAND_DISPLAY \
-    -e XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR \
+    -e XAUTHORITY="$HOME/.Xauthority" \
+    -e WAYLAND_DISPLAY="$WAYLAND_DISPLAY" \
+    -e XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
     -e QT_QPA_PLATFORM=xcb \
     -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
     -v /dev:/dev \
-    -v $HOME/.Xauthority:$HOME/.Xauthority:ro \
-    -v /run/user/$(id -u)/wayland-0:/run/user/$(id -u)/wayland-0 \
-    -v /run/user/$(id -u):/run/user/$(id -u) \
-    -v $HOME:$HOME \
-    -w $HOME \
-    hkccr.ccs.tencentyun.com/tungchiahui/ros:humble-jammy
+    -v "$HOME/.Xauthority:$HOME/.Xauthority:ro" \
+    -v "/run/user/$(id -u)/wayland-0:/run/user/$(id -u)/wayland-0" \
+    -v "/run/user/$(id -u):/run/user/$(id -u)" \
+    -v "$HOME:$HOME" \
+    -w "$HOME" \
+    tungchiahui/ros:humble-jammy
+```
